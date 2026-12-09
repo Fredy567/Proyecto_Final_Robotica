@@ -1,0 +1,86 @@
+# Configuración de las 4 estaciones del GranPrix.
+#
+# ¡OJO! Todas las coordenadas de abajo son PROVISIONALES. Hay que enseñarlas en cada brazo con
+#   python herramientas/calibrar_estacion.py --estacion N ...
+# Coordenadas de pymycobot: [x, y, z, rx, ry, rz] en mm y grados, en el marco de la base del brazo.
+
+comun:
+  # Dónde va la cuna en el carrito: x hacia adelante, y a la izquierda (mm). Reglamento:
+  # ménsula lateral derecha con la cuna a 11 cm del centro → y = -110. Si la mesa no alcanza,
+  # el curso la pasa a 9 cm → y = -90.
+  cuna_en_carrito_mm: [0, -110]
+  altura_aprox_mm: 25        # se acerca desde arriba esta altura antes de bajar en línea recta
+  altura_salida_mm: 60       # tras dejar la pieza en la cuna sube esto: debe librar al carrito
+                             # (antena a 12,5 cm del piso). Mídanlo con el carrito real.
+  velocidad: 85              # 0-100, tramos largos
+  velocidad_fina: 50         # 0-100, bajar y subir con la pieza
+  signo_rz: 1                # si la pinza gira al revés de lo que gira el carrito, poner -1
+  t_pinza: 0.6               # s que se espera a que cierre/abra la pinza
+  pinza: {abierta: 80, cerrada: 20, velocidad: 80}
+  angulos_reposo: [0, 30, -90, 60, 0, -45]
+  # false: tras el cambio el brazo queda sobre la cuna, a altura_salida_mm, y el resultado sale
+  # antes (ahorra ~1,5 s de pit). true: vuelve a angulos_reposo antes de responder.
+  volver_a_reposo: false
+  # Caja de trabajo del guardián provisional (mm). Una orden fuera de la caja no se ejecuta.
+  caja_mm: {x: [-300, 300], y: [-300, 300], z: [-80, 420]}
+
+estaciones:
+  1:
+    rol: cargar
+    pieza_recibe: null
+    pieza_entrega: A
+    # Pinza alrededor de un cubo sentado en la cuna con el carrito exactamente en la cruz.
+    cuna_nominal: [180, 0, 60, -175, 0, -45]
+    # Dirección del rumbo del carrito (eje x del dock) en el marco del brazo, en grados.
+    # Con el brazo a la derecha del carrito y su eje +x apuntando al carrito, vale -90.
+    eje_x_dock_deg: -90
+    almacen:
+      - [40, 160, 75, -175, 0, -45]
+      - [80, 160, 75, -175, 0, -45]
+      - [120, 160, 75, -175, 0, -45]
+      - [160, 160, 75, -175, 0, -45]
+    recepcion: []
+  2:
+    rol: cambiar
+    pieza_recibe: A
+    pieza_entrega: B
+    cuna_nominal: [180, 0, 60, -175, 0, -45]
+    eje_x_dock_deg: -90
+    almacen:
+      - [40, 160, 75, -175, 0, -45]
+      - [80, 160, 75, -175, 0, -45]
+      - [120, 160, 75, -175, 0, -45]
+      - [160, 160, 75, -175, 0, -45]
+    recepcion:
+      - [40, -160, 75, -175, 0, -45]
+      - [80, -160, 75, -175, 0, -45]
+      - [120, -160, 75, -175, 0, -45]
+      - [160, -160, 75, -175, 0, -45]
+  3:
+    rol: cambiar
+    pieza_recibe: B
+    pieza_entrega: C
+    cuna_nominal: [180, 0, 60, -175, 0, -45]
+    eje_x_dock_deg: -90
+    almacen:
+      - [40, 160, 75, -175, 0, -45]
+      - [80, 160, 75, -175, 0, -45]
+      - [120, 160, 75, -175, 0, -45]
+      - [160, 160, 75, -175, 0, -45]
+    recepcion:
+      - [40, -160, 75, -175, 0, -45]
+      - [80, -160, 75, -175, 0, -45]
+      - [120, -160, 75, -175, 0, -45]
+      - [160, -160, 75, -175, 0, -45]
+  4:
+    rol: descargar
+    pieza_recibe: C
+    pieza_entrega: null
+    cuna_nominal: [180, 0, 60, -175, 0, -45]
+    eje_x_dock_deg: -90
+    almacen: []
+    recepcion:
+      - [40, -160, 75, -175, 0, -45]
+      - [80, -160, 75, -175, 0, -45]
+      - [120, -160, 75, -175, 0, -45]
+      - [160, -160, 75, -175, 0, -45]

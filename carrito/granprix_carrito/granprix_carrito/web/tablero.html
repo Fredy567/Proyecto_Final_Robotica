@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de Pits · GranPrix</title>
+<style>
+  :root {
+    --fondo: #0e1116; --panel: #161b22; --borde: #2a313c; --texto: #e6edf3; --tenue: #8b949e;
+    --verde: #2ea043; --amarillo: #d4a72c; --rojo: #da3633; --morado: #a371f7; --azul: #388bfd;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto);
+         font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px;
+           border-bottom: 1px solid var(--borde); position: sticky; top: 0; background: var(--fondo); z-index: 2; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: .02em; }
+  .chip { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--borde); color: var(--tenue);
+          font-size: 12px; white-space: nowrap; }
+  .chip.ok { color: var(--verde); border-color: var(--verde); }
+  .chip.mal { color: var(--rojo); border-color: var(--rojo); }
+  .espacio { flex: 1; }
+  #estop { background: var(--rojo); color: #fff; border: 0; border-radius: 10px; padding: 12px 26px;
+           font-weight: 800; font-size: 18px; letter-spacing: .08em; cursor: pointer;
+           box-shadow: 0 0 0 3px #da363355; }
+  #estop:active { transform: scale(.97); }
+  main { display: grid; gap: 12px; padding: 12px 16px 24px;
+         grid-template-columns: repeat(12, 1fr); }
+  section { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; }
+  section h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
+               color: var(--tenue); font-weight: 600; }
+  .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; }
+  .s6 { grid-column: span 6; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+  @media (max-width: 1000px) { .s3, .s4, .s5, .s6, .s7, .s8 { grid-column: span 12; } }
+  .grande { font: 700 40px/1.1 var(--mono); letter-spacing: -.02em; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .kpi .et { color: var(--tenue); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .kpi .va { font: 600 22px/1.2 var(--mono); }
+  table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 13px; }
+  th, td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--borde); }
+  th { color: var(--tenue); font-weight: 500; font-family: system-ui, sans-serif; font-size: 12px; }
+  th:first-child, td:first-child { text-align: left; }
+  td.morado { color: var(--morado); font-weight: 700; } td.verde { color: var(--verde); }
+  td.amarillo { color: var(--amarillo); }
+  .estaciones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .est { border: 1px solid var(--borde); border-radius: 8px; padding: 8px; min-height: 92px; }
+  .est.activa { border-color: var(--azul); box-shadow: inset 0 0 0 1px var(--azul); }
+  .est b { font-size: 15px; } .est .linea { font-family: var(--mono); font-size: 12px; color: var(--tenue); }
+  .est .tag { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 600; }
+  .tag.libre { color: var(--tenue); } .tag.acoplando, .tag.esperando { color: var(--azul); }
+  .tag.intercambiando { color: var(--morado); } .tag.reintento { color: var(--amarillo); }
+  .tag.falla { color: var(--rojo); } .tag.listo { color: var(--verde); }
+  .datos { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-family: var(--mono); }
+  .datos span:nth-child(odd) { color: var(--tenue); font-family: system-ui, sans-serif; }
+  .botones { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.b { background: #21262d; color: var(--texto); border: 1px solid var(--borde); border-radius: 8px;
+             padding: 8px 12px; cursor: pointer; font-size: 13px; }
+  button.b:hover:not(:disabled) { border-color: var(--tenue); }
+  button.b:disabled { opacity: .4; cursor: not-allowed; }
+  button.primario { background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 700; }
+  .nota { color: var(--tenue); font-size: 12px; margin-top: 8px; }
+  #bandera { width: 100%; height: 54px; border-radius: 8px; display: flex; align-items: center;
+             justify-content: center; font-weight: 800; letter-spacing: .1em; font-size: 18px; color: #fff; }
+  .b-verde { background: var(--verde); } .b-amarilla { background: var(--amarillo); color: #111 !important; }
+  .b-roja { background: var(--rojo); }
+  .b-cuadros { background: repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 22px 22px;
+               color: #111 !important; text-shadow: 0 0 6px #fff, 0 0 6px #fff; }
+  .b-espera { background: #30363d; }
+  #video { width: 100%; aspect-ratio: 4/3; background: #000; border-radius: 8px; object-fit: contain; }
+  #contador { font: 800 64px/1 var(--mono); text-align: center; }
+  ul#bitacora { list-style: none; margin: 8px 0 0; padding: 0; max-height: 210px; overflow: auto;
+                font-family: var(--mono); font-size: 12px; }
+  ul#bitacora li { padding: 4px 0; border-bottom: 1px solid var(--borde); }
+  #aviso { display: none; margin: 0 16px; padding: 8px 12px; border-radius: 8px; background: #3d1d1d;
+           border: 1px solid var(--rojo); }
+  #cuenta { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+            font: 800 200px/1 var(--mono); background: #000a; z-index: 5; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titulo">Tablero de Pits</h1>
+  <span class="chip" id="c-enlace">broker</span>
+  <span class="chip" id="c-turno">turno</span>
+  <span class="chip" id="c-fase">fase</span>
+  <span class="chip" id="c-estado">estado</span>
+  <span class="espacio"></span>
+  <button id="estop" title="Detiene /cmd_vel. Cuenta como intervención.">E-STOP</button>
+</header>
+<div id="aviso"></div>
+<div id="cuenta"></div>
+<main>
+  <section class="s8">
+    <h2>Cronometraje</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="et">Cronómetro</div><div class="grande" id="crono">00:00.0</div></div>
+      <div class="kpi"><div class="et">Vuelta</div><div class="va" id="vuelta">–</div></div>
+      <div class="kpi"><div class="et">Última · Mejor</div><div class="va" id="ultima">–</div></div>
+      <div class="kpi"><div class="et">Delta</div><div class="va" id="delta">–</div></div>
+    </div>
+    <table style="margin-top:10px">
+      <thead><tr><th>V</th><th>S1 E1→E2</th><th>S2 E2→E3</th><th>S3 E3→E4</th><th>S4 E4→E1</th><th>Total</th><th>Válida</th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+    <p class="nota">S4 es el tramo E4→E1 que abre la vuelta (en la vuelta 1, la salida y el pit de E1).
+      Morado: mejor de la tanda · verde: mejoró respecto a la vuelta anterior · amarillo: más lento.</p>
+  </section>
+  <section class="s4">
+    <h2>Bandera</h2>
+    <div id="bandera" class="b-espera">ESPERA</div>
+    <h2 style="margin-top:14px">Intervenciones</h2>
+    <div id="contador">0</div>
+    <ul id="bitacora"></ul>
+  </section>
+
+  <section class="s12">
+    <h2>Estaciones</h2>
+    <div class="estaciones" id="estaciones"></div>
+  </section>
+
+  <section class="s5">
+    <h2>Control</h2>
+    <div class="botones">
+      <button class="b primario" id="b-iniciar">Iniciar</button>
+      <button class="b" data-accion="reset">Reset carrito</button>
+      <button class="b" data-accion="reiniciar_vuelta">Reiniciar vuelta</button>
+    </div>
+    <div class="botones" style="margin-top:8px">
+      <button class="b" data-reset="1">Reset en E1</button>
+      <button class="b" data-reset="2">Reset en E2</button>
+      <button class="b" data-reset="3">Reset en E3</button>
+      <button class="b" data-reset="4">Reset en E4</button>
+    </div>
+    <h2 style="margin-top:14px">Declarar intervención</h2>
+    <div class="botones">
+      <button class="b" data-declarar="fisica">Física</button>
+      <button class="b" data-declarar="software">Software</button>
+      <button class="b" data-declarar="teleoperacion">Teleoperación</button>
+    </div>
+    <p class="nota">Tras «Iniciar» cada botón (salvo Iniciar) cuenta como intervención y se publica en
+      <code>granprix/eqNN/evento</code>. Una intervención no declarada que el juez vea en el video suma 3.</p>
+  </section>
+  <section class="s4">
+    <h2>Carrito</h2>
+    <div class="datos" id="carrito"></div>
+  </section>
+  <section class="s3">
+    <h2>Video en vivo</h2>
+    <img id="video" alt="video del carrito">
+  </section>
+
+  <section class="s12">
+    <h2>Pits</h2>
+    <table>
+      <thead><tr><th>V</th><th>E</th><th>Pit (s)</th><th>Parada (s)</th><th>Error antes</th><th>Error después</th>
+        <th>Reint.</th><th>Escala dist.</th><th>Escala giro</th><th>Pieza</th></tr></thead>
+      <tbody id="pits"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let estado = {};
+let fallos = 0;
+
+function mmss(s) {
+  if (s == null || isNaN(s)) return "–";
+  const m = Math.floor(s / 60), r = s - 60 * m;
+  return String(m).padStart(2, "0") + ":" + r.toFixed(1).padStart(4, "0");
+}
+function num(v, d = 2) { return v == null ? "–" : Number(v).toFixed(d); }
+function esc(t) { return String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+
+async function orden(cuerpo, confirmar) {
+  if (confirmar && estado.corriendo && !confirm(confirmar + "\n\nCuenta como intervención.")) return;
+  try {
+    const r = await fetch("/api/orden", { method: "POST", headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify(cuerpo) });
+    if (!r.ok) alert("El carrito rechazó la orden: " + (await r.text()));
+  } catch (e) { alert("No llega al carrito: " + e); }
+}
+
+$("estop").onclick = () => orden({ accion: "estop" });
+$("b-iniciar").onclick = () => orden({ accion: "iniciar" });
+document.querySelectorAll("[data-accion]").forEach((b) =>
+  b.onclick = () => orden({ accion: b.dataset.accion }, b.textContent + "?"));
+document.querySelectorAll("[data-reset]").forEach((b) =>
+  b.onclick = () => orden({ accion: "reset", dock: Number(b.dataset.reset) },
+                          "El carrito está en la cruz de E" + b.dataset.reset + "?"));
+document.querySelectorAll("[data-declarar]").forEach((b) =>
+  b.onclick = () => orden({ accion: "declarar", subtipo: b.dataset.declarar,
+                            detalle: prompt("¿Qué se hizo?") || "declarada en el tablero" },
+                          "Declarar intervención " + b.textContent.toLowerCase() + "?"));
+
+function pintarSectores(vueltas) {
+  const mapa = { S1: "s1", S2: "s2", S3: "s3", S4: "s4" };
+  const mejores = {};
+  for (const k of Object.values(mapa)) {
+    const vals = vueltas.map((v) => v[k]).filter((x) => x > 0);
+    mejores[k] = vals.length ? Math.min(...vals) : null;
+  }
+  const filas = vueltas.map((v, i) => {
+    const celdas = ["S1", "S2", "S3", "S4"].map((s) => {
+      const k = mapa[s], x = v[k];
+      let clase = "amarillo";
+      if (x === mejores[k]) clase = "morado";
+      else if (i > 0 && x < vueltas[i - 1][k]) clase = "verde";
+      return `<td class="${clase}">${num(x, 1)}</td>`;
+    }).join("");
+    return `<tr><td>${v.vuelta}</td>${celdas}<td>${mmss(v.tiempo)}</td><td>${v.valida ? "sí" : "no"}</td></tr>`;
+  });
+  $("tabla").innerHTML = filas.join("") || `<tr><td colspan="7" style="text-align:center;color:var(--tenue)">sin vueltas todavía</td></tr>`;
+}
+
+function pintar(e) {
+  estado = e;
+  $("titulo").textContent = `Tablero de Pits · eq${String(e.equipo ?? 0).padStart(2, "0")}`;
+  const enlace = $("c-enlace");
+  enlace.textContent = e.enlace ? `broker ${e.latencia_ms != null ? Math.round(e.latencia_ms) + " ms" : "ok"}` : "SIN BROKER";
+  enlace.className = "chip " + (e.enlace ? "ok" : "mal");
+  $("c-turno").textContent = e.autorizado ? "con turno" : "sin turno";
+  $("c-turno").className = "chip " + (e.autorizado ? "ok" : "");
+  $("c-fase").textContent = "fase: " + (e.fase || "–");
+  $("c-estado").textContent = e.estado + (e.pausa ? ` (pausa: ${e.pausa})` : "");
+  $("c-estado").className = "chip " + (e.estado === "FALLA" ? "mal" : e.pausa ? "" : "ok");
+  $("b-iniciar").disabled = !e.puede_iniciar;
+
+  const aviso = $("aviso");
+  if (e.estado === "FALLA") { aviso.style.display = "block"; aviso.textContent = "FALLA: " + e.motivo_falla + " — ponga el carrito en la cruz y pulse Reset en Ex."; }
+  else aviso.style.display = "none";
+  const cuenta = $("cuenta");
+  if (e.cuenta != null) { cuenta.style.display = "flex"; cuenta.textContent = Math.ceil(e.cuenta) || "¡YA!"; }
+  else cuenta.style.display = "none";
+
+  $("crono").textContent = mmss(e.cronometro);
+  $("vuelta").textContent = `${e.vuelta || 0}/${e.vueltas_total || 4}`;
+  const vs = e.vueltas || [];
+  const ult = vs.length ? vs[vs.length - 1].tiempo : null;
+  const mejor = vs.length ? Math.min(...vs.map((v) => v.tiempo)) : null;
+  $("ultima").textContent = `${mmss(ult)} · ${mmss(mejor)}`;
+  $("delta").textContent = vs.length > 1 ? ((ult - mejor) >= 0 ? "+" : "") + (ult - mejor).toFixed(1) + " s" : "–";
+  pintarSectores(vs);
+
+  const ests = e.estaciones || {};
+  $("estaciones").innerHTML = [1, 2, 3, 4].map((n) => {
+    const s = ests[n] || ests[String(n)] || {};
+    const etapa = s.estado_carrito || "libre";
+    const activa = e.dock_objetivo === n && !["ESPERA", "FIN"].includes(e.estado);
+    return `<div class="est ${activa ? "activa" : ""}"><b>E${n}</b>
+      <span class="linea"> · estación ${esc(s.mqtt || "?")}</span><br>
+      <span class="tag ${etapa}">${etapa}</span><br>
+      <span class="linea">pit ${num(s.t_pit, 1)} s</span><br>
+      <span class="linea">error ${s.error_antes != null ? (s.error_antes * 100).toFixed(1) : "–"} → ${s.error_despues != null ? (s.error_despues * 100).toFixed(1) : "–"} cm</span></div>`;
+  }).join("");
+
+  const tag = e.ultimo_tag;
+  const datos = [
+    ["Pieza a bordo", e.pieza || "vacío"],
+    ["Escala distancia", num(e.cd, 3)], ["Escala giro", num(e.ca, 3)],
+    ["v", num(e.v, 2) + " m/s"], ["ω", num(e.w, 2) + " rad/s"],
+    ["Batería", e.bateria != null ? num(e.bateria, 2) + " V" : "–"],
+    ["Latencia", e.latencia_ms != null ? Math.round(e.latencia_ms) + " ms" : "–"],
+    ["Pose (mapa)", e.pose ? `${num(e.pose.x)}, ${num(e.pose.y)} m · ${num(e.pose.th, 0)}°` : "–"],
+    ["Último tag", tag ? `E${tag.id} ${(tag.dx * 100).toFixed(1)}, ${(tag.dy * 100).toFixed(1)} cm, ${tag.dth.toFixed(1)}° (hace ${Math.max(0, (e.t - tag.t)).toFixed(1)} s)` : "–"],
+  ];
+  $("carrito").innerHTML = datos.map(([a, b]) => `<span>${a}</span><span>${esc(b)}</span>`).join("");
+
+  const band = $("bandera");
+  const b = e.estado === "ESPERA" ? "espera" : e.bandera;
+  band.className = "b-" + b;
+  band.textContent = { verde: "VERDE", amarilla: "AMARILLA", roja: "ROJA", cuadros: "FIN", espera: "ESPERA" }[b] || b;
+
+  const ints = e.intervenciones || [];
+  $("contador").textContent = ints.length;
+  $("bitacora").innerHTML = ints.slice().reverse().map((i) =>
+    `<li>${mmss(i.tiempo - (e.t - e.cronometro))} · ${esc(i.tipo)} (${esc(i.origen)}) · ${esc(i.descripcion)}</li>`).join("");
+
+  $("pits").innerHTML = (e.pits || []).slice().reverse().map((p) =>
+    `<tr><td>${p.vuelta}</td><td>E${p.estacion}</td><td>${num(p.tiempo_pit, 1)}</td><td>${num(p.tiempo_parada, 1)}</td>
+     <td>${(p.error_pos_antes * 100).toFixed(1)} cm · ${num(p.error_ang_antes, 1)}°</td>
+     <td>${(p.error_pos_despues * 100).toFixed(1)} cm · ${num(p.error_ang_despues, 1)}°</td>
+     <td>${p.reintentos}</td><td>${num(p.cd, 3)}</td><td>${num(p.ca, 3)}</td><td>${esc(p.pieza || "–")}</td></tr>`).join("");
+}
+
+async function refrescar() {
+  try {
+    const r = await fetch("/api/estado", { cache: "no-store" });
+    pintar(await r.json());
+    fallos = 0;
+  } catch (e) {
+    fallos++;
+    if (fallos > 3) { $("c-enlace").textContent = "SIN CARRITO"; $("c-enlace").className = "chip mal"; }
+  }
+}
+setInterval(refrescar, 250);  // 4 Hz (el reglamento pide al menos 2 Hz)
+refrescar();
+$("video").src = "/video.mjpg";
+</script>
+</body>
+</html>

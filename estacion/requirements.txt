@@ -1,0 +1,6 @@
+# En la Jetson de cada JetCobot
+pymycobot>=3.4
+paho-mqtt>=1.6
+PyYAML>=5.4
+# solo para las pruebas
+pytest

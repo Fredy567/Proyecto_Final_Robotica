@@ -1,0 +1,21 @@
+# /etc/systemd/system/app-equipo.service
+# Corre el supervisor provisional con la app del equipo. Cuando el curso entregue su
+# supervisor_estacion, este servicio se reemplaza por el del curso y solo se copia app_equipo/.
+[Unit]
+Description=GranPrix - estación JetCobot (app del equipo)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jetson
+WorkingDirectory=/opt/granprix/app_equipo
+Environment=PYTHONPATH=/opt/granprix/app_equipo/src
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/granprix/estacion.env
+ExecStart=/usr/bin/python3 -m supervisor_provisional
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

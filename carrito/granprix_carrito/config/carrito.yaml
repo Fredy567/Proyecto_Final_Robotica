@@ -1,0 +1,81 @@
+# Parámetros del carrito. Los números con decimales van con punto (0.10, no 0,10 ni 1):
+# ROS 2 no deja pasar un entero a un parámetro que es float.
+#
+# Lo que hay que medir en el carrito real está marcado con  # MEDIR
+
+/**:
+  ros__parameters:
+    equipo: 4                       # NN del equipo (también ROS_DOMAIN_ID)
+
+piloto:
+  ros__parameters:
+    vueltas: 4
+    dock_inicial: 1
+    # Reglamento: máx 0,20 m/s y 0,8 rad/s. Empiecen con 0.10 y suban cuando todo ande.
+    v_max: 0.12
+    rumbo_ref: 7.5                  # = -yaw_camara_deg: dónde se ve el tag con el carro alineado
+    v_min: 0.03
+    w_max: 0.6
+    w_min: 0.18                     # MEDIR: el mínimo con el que el carrito de verdad gira
+    acel: 0.3
+    acel_ang: 1.5
+    k_rumbo: 1.5
+    # Acople: el reglamento pide ≤ 4 cm y ≤ 6°; se apunta más fino para tener margen.
+    tol_pos: 0.039
+    tol_ang: 5.9
+    tol_lateral: 0.03
+    predock: 0.0                    # el tramo termina 25 cm antes de la cruz
+    max_reintentos: 6
+    t_respuesta: 20.0               # s que espera el resultado de la estación
+    topico_odom: /odom_raw              # MEDIR con `ros2 run granprix_carrito diagnostico`
+    topico_imu: /imu
+    topico_bateria: /battery
+    escala_bateria: 0.1 # si la placa da décimas de voltio, 0.1
+    usar_imu: false
+    escala_dist_inicial: 0.975   # aprendida en la tanda del 4-dic (0.967-0.979)
+    escala_giro_inicial: 1.20    # aprendida en la tanda del 4-dic (subió de 1.00 a 1.21)
+    # Centro de la cruz visto desde el carro parado donde SÍ ve el tag, por estación E1..E4:
+    # [adelante_cm, izquierda_cm, grados]. Adelante y izquierda son positivos. Ceros = sin corrección.
+    offset_cruz: [0.0, 0.0, 0.0,  0.0, 0.0, 0.0,  0.0, 0.0, 0.0,  0.0, 0.0, 0.0]
+    ids_tags: [1, 2, 3, 4]          # tag pegado en E1, E2, E3, E4
+
+camara_apriltag:
+  ros__parameters:
+    dispositivo: "auto"             # "auto" busca la que dé imagen; o un índice, /dev/videoN
+    topico_imagen: ""               # si Yahboom ya publica la cámara, p. ej. /image_raw
+    # La cámara del Yahboom es 16:9: se captura en 1280×720 y se reduce a 848×480 (sin aplastar).
+    ancho_captura: 1280
+    alto_captura: 720
+    ancho: 848
+    alto: 480
+    fps: 15.0
+    fov_h: 52.5                     # MEDIR, o mejor: calibrar y poner fx, fy, cx, cy
+    fx: 0.0
+    fy: 0.0
+    cx: 0.0
+    cy: 0.0
+    distorsion: [0.0, 0.0, 0.0, 0.0, 0.0]
+    tamano_tag: 0.06                # lado del cuadrado negro impreso
+    cam_x: 0.125                     # MEDIR: cámara delante del centro del carrito (m)
+    cam_y: 0.0                      # MEDIR: cámara a la izquierda del centro (m)
+    inclinacion_deg: 0.0            # MEDIR: cámara mirando hacia abajo (+)
+    yaw_camara_deg: -7.5            # MEDIR: giro de la cámara sobre su servo (+ = a la izquierda)
+    tag_x: 0.40                     # MEDIR en la pista: del centro de la cruz al tag (m)
+    tag_y: 0.0
+    grabar_video: true
+
+puente_mqtt:
+  ros__parameters:
+    broker: 127.0.0.1
+    puerto: 1883
+    usuario: ""                     # vacío = carritoNN
+    keepalive: 1
+    puerto_web: 8080
+
+grabador:
+  ros__parameters:
+    topico_odom: /odom_raw
+    topico_imu: /imu
+    topico_bateria: /battery
+    escala_bateria: 0.1 
+    grabar_bag: true
