@@ -16,7 +16,7 @@ Código del equipo NN para el reto final: el **carrito** (Yahboom MicroROS-Pi5, 
 
 | Integrantes | IP del carrito | Tablero | Sensores | Odometría visual |
 |---|---|---|---|---|
-| Fredy _(completar apellidos)_ y _(compañero)_ · ESAN, equipo 4 | 10.42.0.1 (hotspot) / 172.32.1.31 (red del laboratorio) | http://10.42.0.1:8080 (o http://172.32.1.31:8080) | encoders (odometría de ruedas `/odom_raw`), cámara con AprilTag, batería. IMU no usada para el rumbo (`usar_imu: false`); LiDAR no usado | no |
+| Fredy Alonso Toribio Sotelo, Madeline Trisha Chavez Cervantes, Walter Alexander Yucra Leyva y Nilser Maier Villalobos Sernaque · ESAN, equipo 4 · Prof. Marks Calderón Niquin (S-003 y S-004) | 10.42.0.1 (hotspot) / 172.32.1.31 (red del laboratorio) | http://10.42.0.1:8080 (o http://172.32.1.31:8080) | encoders (odometría de ruedas `/odom_raw`), cámara con AprilTag, batería. IMU no usada para el rumbo (`usar_imu: false`); LiDAR no usado | no |
 
 ## Qué hay
 
